@@ -61,7 +61,7 @@
 
 <body>
   <header>
-
+               
             <div class="top">
          <div class="container">
             <div class='row contact-detail flex-middle'>
@@ -113,7 +113,7 @@
                   </div> -->
                </div>
                <div class="col-sm-4 col-lg-3 hidden-xs text-right">
-                  <a href='./devis.html' class='button1 ' title="Devis gratuit">Devis gratuit</a>
+                  <a href='/devis' class='button1 ' title="Devis gratuit">Devis gratuit</a>
                </div>
             </div>
          </div>
@@ -170,7 +170,7 @@
    </div>
 </nav>               </div>
                <div class="col-md-12 col-lg-6 text-right hidden-xs">
-
+                  
 <form role="form" method="post" action="https://jgviaboye9.execute-api.eu-west-3.amazonaws.com/prod/notify" id="rappel_immediat" class="js-notify-form">
    <input type="hidden" name="lang" value="fr" />
 <input type="hidden" name="type" value="contact" />
@@ -180,16 +180,16 @@
 <input type="hidden" name="website" value="539" />
 
 <div class="row ">
-
+   
      <div class='col-sm-12 text-right'>
          <div class="form-group has-feedback ">
-            <input type="text" name="phone" id="form_phone" value="" class="form-control" placeholder="Votre numéro de téléphone" >
+            <input type="text" name="phone" id="form_phone" value="" class="form-control" placeholder="Votre numéro de téléphone" >            
                <input type="submit" name="prephone" value="Rappeler" class="btn btn-contact button1">
-
+            
          </div>
       </div>
 
-
+   
 </div>
 
 <!-- no room for the consent + reCAPTCHA block in the one-line bar: it opens
@@ -201,7 +201,7 @@
     <span>En utilisant ce formulaire, vous acceptez le stockage et la gestion de vos données par ce site *
       <a href="#" data-toggle="modal" class="link" title="Informations RGPD" data-target="#modal-rgpd"><i class="fa fa-info-circle"></i></a></span>
   </label>
-  <div class="g-recaptcha" data-sitekey="6LdS6uQtAAAAAB5ClNklmuDmA1_C1naF4hdSI8jt" data-theme="light" data-size="1"></div>
+  <div class="g-recaptcha" data-sitekey="6LdS6uQtAAAAAB5ClNklmuDmA1_C1naF4hdSI8jt" data-theme="light" data-size="normal"></div>
   <div class="form-response"></div>
 </div>
 
@@ -475,20 +475,18 @@
       </div>
    </div>
 </div>
-<div class="div01"></div>
 <div class="form-consent form-consent--dark">
   <label class="form-consent__label">
     <input name="condition" type="checkbox" required />
     <span>En utilisant ce formulaire, vous acceptez le stockage et la gestion de vos données par ce site *
       <a href="#" data-toggle="modal" class="link" title="Informations RGPD" data-target="#modal-rgpd"><i class="fa fa-info-circle"></i></a></span>
   </label>
-  <div class="g-recaptcha" data-sitekey="6LdS6uQtAAAAAB5ClNklmuDmA1_C1naF4hdSI8jt" data-theme="dark" data-size="compact"></div>
+  <div class="g-recaptcha" data-sitekey="6LdS6uQtAAAAAB5ClNklmuDmA1_C1naF4hdSI8jt" data-theme="dark" data-size="normal"></div>
   <div class="form-response"></div>
 </div>
 
 <div class="row ">
    <div class="col-xs-12 text-left">
-      <br>
       <button type='submit' name="precontact" class="btn button1 btn-form" > Envoyer  </button>
    </div>
 </div>
@@ -560,7 +558,25 @@
 
     // header "Rappeler": reveal its consent + reCAPTCHA panel on first focus,
     // and keep it open (the captcha's challenge iframe would otherwise lose it)
-    $('#rappel_immediat').on('focusin', function () { $(this).addClass('open'); });
+    $('#rappel_immediat').on('focusin', function () { $(this).addClass('open'); fitRecaptcha(); });
+
+    // reCAPTCHA v2 is a fixed 304x78 iframe: on narrow phones (and in the
+    // footer's narrow column on tablets) it is wider than its form column and
+    // got clipped. Scale each widget down to the width its parent offers.
+    function fitRecaptcha() {
+      $('.g-recaptcha').each(function () {
+        var p = this.parentElement, cs = getComputedStyle(p);
+        var avail = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        if (!p.offsetParent || avail <= 0) return;   // hidden (closed panel)
+        var s = Math.min(1, avail / 304);
+        this.style.transform = s < 1 ? 'scale(' + s.toFixed(3) + ')' : '';
+        this.style.width = s < 1 ? Math.floor(304 * s) + 'px' : '';
+        this.style.height = s < 1 ? Math.ceil(78 * s) + 'px' : '';
+        this.style.minHeight = s < 1 ? '0' : '';
+      });
+    }
+    fitRecaptcha();
+    $(window).on('resize orientationchange load', fitRecaptcha);
 
     // sticky menu bar. A placeholder keeps its height in the flow while it is
     // fixed, otherwise the page jumps up by the bar's height when it detaches.
